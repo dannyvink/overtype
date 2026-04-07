@@ -640,17 +640,18 @@ var OverTypeEditor = (() => {
       const lineEnd = lineStart + currentLine.length;
       const checkboxMatch = currentLine.match(this.LIST_PATTERNS.checkbox);
       if (checkboxMatch) {
+        const markerText = `-${checkboxMatch[2]}[${checkboxMatch[3]}]${checkboxMatch[4]}`;
         return {
           inList: true,
           listType: "checkbox",
           indent: checkboxMatch[1],
           marker: "-",
-          checked: checkboxMatch[2] === "x",
-          content: checkboxMatch[3],
+          markerText,
+          checked: checkboxMatch[3].toLowerCase() === "x",
+          content: checkboxMatch[5],
           lineStart,
           lineEnd,
-          markerEndPos: lineStart + checkboxMatch[1].length + checkboxMatch[2].length + 5
-          // indent + "- [ ] "
+          markerEndPos: lineStart + checkboxMatch[1].length + markerText.length
         };
       }
       const bulletMatch = currentLine.match(this.LIST_PATTERNS.bullet);
@@ -704,7 +705,7 @@ var OverTypeEditor = (() => {
         case "numbered":
           return `${context.indent}${context.marker + 1}. `;
         case "checkbox":
-          return `${context.indent}- [ ] `;
+          return `${context.indent}${context.markerText || "- [ ] "}`;
         default:
           return "";
       }
@@ -759,7 +760,7 @@ var OverTypeEditor = (() => {
   __publicField(MarkdownParser, "LIST_PATTERNS", {
     bullet: /^(\s*)([-*+])\s+(.*)$/,
     numbered: /^(\s*)(\d+)\.\s+(.*)$/,
-    checkbox: /^(\s*)-\s+\[([ x])\]\s+(.*)$/
+    checkbox: /^(\s*)-(\s+)\[([ xX])\](\s*)(.*)$/
   });
 
   // src/shortcuts.js

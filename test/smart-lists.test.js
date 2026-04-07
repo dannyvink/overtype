@@ -93,6 +93,29 @@ console.log('📝 List Context Detection\n');
   );
 })();
 
+// Test: Detect checkbox spacing and preserve marker text
+(() => {
+  const text = '-  [ ] custom spacing';
+  const context = MarkdownParser.getListContext(text, text.length);
+
+  assert(
+    context && context.listType === 'checkbox',
+    'Identifies checkbox with extra spacing'
+  );
+
+  assert(
+    context && context.markerText === '-  [ ] ',
+    'Captures exact checkbox marker spacing',
+    `Expected markerText: "-  [ ] ", got: "${context?.markerText}"`
+  );
+
+  assert(
+    context && context.markerEndPos === 7,
+    'Calculates markerEndPos from actual marker spacing',
+    `Expected markerEndPos: 7, got: ${context?.markerEndPos}`
+  );
+})();
+
 // Test: Detect indented list
 (() => {
   const text = '  - Indented item';
@@ -205,6 +228,7 @@ console.log('\n🔨 List Item Creation\n');
   const context = {
     listType: 'checkbox',
     indent: '    ',
+    markerText: '- [ ] ',
     checked: true // Previous state doesn't matter
   };
   
@@ -214,6 +238,24 @@ console.log('\n🔨 List Item Creation\n');
     newItem === '    - [ ] ',
     'Creates unchecked checkbox',
     `Expected: "    - [ ] ", got: "${newItem}"`
+  );
+})();
+
+// Test: Create checkbox item with preserved spacing
+(() => {
+  const context = {
+    listType: 'checkbox',
+    indent: '  ',
+    markerText: '-  [ ] ',
+    checked: false
+  };
+
+  const newItem = MarkdownParser.createNewListItem(context);
+
+  assert(
+    newItem === '  -  [ ] ',
+    'Preserves checkbox spacing when continuing list',
+    `Expected: "  -  [ ] ", got: "${newItem}"`
   );
 })();
 
